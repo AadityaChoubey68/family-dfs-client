@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -19,6 +20,14 @@ func main() {
 		c.JSON(http.StatusOK, gin.H{
 			"Ping": "pong",
 		})
+	})
+
+	router.MaxMultipartMemory = 8 << 20
+	router.POST("/upload", func(c *gin.Context) {
+		file, _ := c.FormFile("file")
+		log.Println(file.Filename)
+		c.SaveUploadedFile(file, "./family-dfs-client"+file.Filename)
+		c.String(http.StatusOK, fmt.Sprintf("Uploaded : %s", file.Filename))
 	})
 
 	srv := http.Server{
